@@ -1,0 +1,4 @@
+// Exemplo de overrides ANTES do @use (se quiser)
+$enable-reboot: false; // evita reset global
+
+@use "bootstrap" as *; // usa bootstrap via load-path
