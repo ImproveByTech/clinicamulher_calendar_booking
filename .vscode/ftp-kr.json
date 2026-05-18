@@ -1,0 +1,18 @@
+{
+    "host": "185.245.180.190",
+    "username": "u907992600.dev-lp.impulsionante.com.br",
+    "password": "$YW#LhZW3roody)otYNSjS4H",
+    "remotePath": "/",
+    "protocol": "ftp",
+    "port": 0,
+    "fileNameEncoding": "utf8",
+    "autoUpload": true,
+    "autoDelete": false,
+    "autoDownload": false,
+    "ignore": [
+       ".vscode",
+        ".git",
+        "node_modules",
+        ".DS_Store" 
+    ]
+}

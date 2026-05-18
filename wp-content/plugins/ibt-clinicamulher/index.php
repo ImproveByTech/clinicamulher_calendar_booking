@@ -2,10 +2,10 @@
 /*
 Plugin Name: IBT Clinica Mulher
 Plugin URI: https://improvebytech.com/
-Description: Plugin personalizado para funcionalidades do site Clinica Mulher.
+Description: Plugin personalizado para funcionalidades do site Clinica Mulher. 
 Version: 1.0.1
 Author: Alexandre Pavon
-Author URI: https://sigapavon.com.br/
+Author URI: https://sigapavon.com.br/ 
 License: GPL2
 */
 
