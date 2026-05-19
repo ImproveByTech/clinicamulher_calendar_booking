@@ -142,7 +142,7 @@ function clinica_mulher_SF_getAvailableSlots($team_id){
                 "teamfk"=> $team_id
             ];
             
-    $slots = clinica_mulher_ibt_wizard_api_request('/sf_get_slots','post',$body ); 
+    $slots = clinica_mulher_ibt_wizard_api_request('/sf_get_slots','post',$body );
 
 
     if(is_wp_error($slots)){ 

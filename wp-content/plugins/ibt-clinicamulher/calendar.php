@@ -129,6 +129,17 @@ var event_data = {"events":[]}; // Variável global para armazenar os eventos (s
 var weekdays = <?= json_encode(_LANG_MULHER[IBT_LANG_CLINICAMULHER]['labels']['week_full']) ?>;
 var months_full = <?= json_encode(_LANG_MULHER[IBT_LANG_CLINICAMULHER]['labels']['month_full']) ?>;
 var month_days = <?= json_encode(_LANG_MULHER[IBT_LANG_CLINICAMULHER]['labels']['month_days']) ?>;
-var ibt_mulher_form_field_ids = <?= json_encode(IBT_PLUGIN_CLINICAMULHER_FORM_FIELD_IDS) ?>; //IBT_PLUGIN_CLINICAMULHER_FORM_FIELD_IDS is defined in config.php and should contain the IDs of the hidden form fields that will receive the selected calendar slot (date and time) for integration with the Salesforce API.	
+<?php
+$_ibt_cm_fields_map = [];
+foreach ( IBT_PLUGIN_CLINICAMULHER_FORM_FIELD_IDS as $_ibt_cm_line ) {
+    if ( strpos( $_ibt_cm_line, '|' ) !== false ) {
+        [ $_ibt_cm_fid, $_ibt_cm_fname ] = explode( '|', $_ibt_cm_line, 2 );
+        $_ibt_cm_fields_map[ trim( $_ibt_cm_fid ) ][] = trim( $_ibt_cm_fname );
+    } else {
+        $_ibt_cm_fields_map['*'][] = $_ibt_cm_line;
+    }
+}
+?>
+var ibt_mulher_form_fields_map = <?= json_encode( $_ibt_cm_fields_map ) ?>;
 </script>
 

@@ -75,6 +75,19 @@ add_action('wp_enqueue_scripts', 'clinica_mulher_ibt_my_register_scripts');
 /**
  * Adiciona uma tag no header do site.
  */
+function clinica_mulher_ibt_add_header_css() {
+	if ( is_admin() || ! is_singular() ) return;
+	global $post;
+	if ( ! $post instanceof WP_Post ) return;
+	if ( ! in_array( $post->ID, IBT_PLUGIN_PAGES_ID_ENABLED_CLINICAMULHER ) ) return;
+
+	$custom_css = get_option( 'ibt_clinicamulher_settings', [] )['custom_css'] ?? '';
+	if ( $custom_css !== '' ) {
+		echo '<style id="ibt-clinicamulher-custom-css">' . $custom_css . '</style>' . "\n";
+	}
+}
+add_action( 'wp_head', 'clinica_mulher_ibt_add_header_css' );
+
 function clinica_mulher_ibt_add_header_tag() {
 	$plugin_file = WP_PLUGIN_DIR . '/ibt-clinicamulher/index.php';
 	$plugin_data = get_plugin_data($plugin_file);
@@ -101,6 +114,38 @@ function clinica_mulher_ibt_add_footer_shortcode() {
 	echo '<div id="ibt-calendar-wrapper" style="display: '.(isset($_GET['show_calendar'])&&$_GET['show_calendar']==1 ? 'block':'none').';">';
 	echo do_shortcode('[shortcode_ibt_clinicamulher_booking]');
 	echo '</div>';
+
+	$ibt_cm_opts = get_option( 'ibt_clinicamulher_settings', [] );
+
+	$select_map = [];
+	foreach ( array_filter( array_map( 'trim', explode( "\n", $ibt_cm_opts['select_map'] ?? '' ) ) ) as $line ) {
+		$eq = explode( '=', $line, 2 );
+		if ( count( $eq ) !== 2 || trim( $eq[0] ) === '' ) continue;
+		$left    = trim( $eq[0] );
+		$team_id = intval( trim( $eq[1] ) );
+		$pipes   = explode( '|', $left, 3 );
+		if ( count( $pipes ) === 3 ) {
+			$select_map[] = [
+				'form_id'  => trim( $pipes[0] ),
+				'field_id' => trim( $pipes[1] ),
+				'value'    => trim( $pipes[2] ),
+				'team_id'  => $team_id,
+			];
+		} else {
+			$select_map[] = [
+				'form_id'  => '*',
+				'field_id' => '*',
+				'value'    => $left,
+				'team_id'  => $team_id,
+			];
+		}
+	}
+	echo '<script>window.ibt_cm_select_map = ' . wp_json_encode( $select_map ) . ';</script>' . "\n";
+
+	$custom_js = $ibt_cm_opts['custom_js'] ?? '';
+	if ( $custom_js !== '' ) {
+		echo '<script>' . $custom_js . '</script>' . "\n";
+	}
 
 }
 add_action('wp_footer', 'clinica_mulher_ibt_add_footer_shortcode');

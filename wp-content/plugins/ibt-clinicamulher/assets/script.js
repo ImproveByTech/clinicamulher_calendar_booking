@@ -100,35 +100,40 @@ function renderCalendar(slotsByDate) {
 
 function attachSlotEvents() {
     jQuery( ".btn_with_slot" ).each( function() {
-            jQuery( this ).on( "click", function(event) {
-                var slot_id = "";
-                //se botão não está selecionado
-                if(jQuery( this ).hasClass( "btn_slot" ) ){
-                    //remover seleção de outros botões
-                    jQuery( ".btn_with_slot" ).removeClass("btn_slot_selected").addClass("btn_slot");
-                    //adicionar seleção ao botão clicado
-                    jQuery( this ).removeClass("btn_slot").addClass("btn_slot_selected");
-                    //atualizar campo oculto com id do slot selecionado
-                    slot_id = jQuery( this ).attr("id");
-                }else{
-                    //remover seleção do botão clicado
-                    jQuery( this ).removeClass("btn_slot_selected").addClass("btn_slot");
-                    //atualizar campo oculto com id do slot selecionado
-                    slot_id = '';
-                }
-                //atualizar todos os campos oculto com id do slot selecionado (configurado em wp-config.php)
-                 for(var i=0; i<ibt_mulher_form_field_ids.length; i++) {
-                    jQuery('input[name="' + ibt_mulher_form_field_ids[i] + '"]').val(slot_id); 
-                    console.log("Selected Slot ID: " + slot_id);
-                    try {
-                        jQuery('#' + ibt_mulher_form_field_ids[i]).val(slot_id); 
-                    } catch (error) {
-                        //console.error("Error setting value for field ID: " + ibt_mulher_form_field_ids[i], error);
-                    }   
-                    
-                 }
-            } );
-        } );
+        jQuery( this ).on( "click", function(event) {
+            var slot_id = "";
+            if ( jQuery( this ).hasClass( "btn_slot" ) ) {
+                jQuery( ".btn_with_slot" ).removeClass("btn_slot_selected").addClass("btn_slot");
+                jQuery( this ).removeClass("btn_slot").addClass("btn_slot_selected");
+                slot_id = jQuery( this ).attr("id");
+            } else {
+                jQuery( this ).removeClass("btn_slot_selected").addClass("btn_slot");
+                slot_id = '';
+            }
+
+            console.log("Selected Slot ID: " + slot_id);
+
+            // ibt_mulher_form_fields_map: {"*": ["fieldX"], "2": ["fieldY"]}
+            // "*" → update in every form (and globally); "FORM_ID" → scope to form[data-id="FORM_ID"]
+            var wildcardFields = ibt_mulher_form_fields_map["*"] || [];
+            wildcardFields.forEach( function( fieldRef ) {
+                jQuery( 'input[name="' + fieldRef + '"]' ).val( slot_id );
+                jQuery( '[id="' + fieldRef + '"]' ).val( slot_id );
+            });
+
+            Object.keys( ibt_mulher_form_fields_map ).forEach( function( formId ) {
+                if ( formId === "*" ) return;
+                var fields = ibt_mulher_form_fields_map[ formId ];
+                jQuery( 'form[data-id="' + formId + '"]' ).each( function() {
+                    var $form = jQuery( this );
+                    fields.forEach( function( fieldRef ) {
+                        $form.find( 'input[name="' + fieldRef + '"]' ).val( slot_id );
+                        $form.find( '[id="' + fieldRef + '"]' ).val( slot_id );
+                    });
+                });
+            });
+        });
+    });
 }
 
 
@@ -491,3 +496,8 @@ const months = [
     "November", 
     "December" 
 ];
+
+
+
+
+

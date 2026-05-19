@@ -3,7 +3,7 @@
 Plugin Name: IBT Clinica Mulher
 Plugin URI: https://improvebytech.com/
 Description: Plugin personalizado para funcionalidades do site Clinica Mulher. 
-Version: 1.0.1
+Version: 1.0.2
 Author: Alexandre Pavon
 Author URI: https://sigapavon.com.br/ 
 License: GPL2
@@ -20,6 +20,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 
 require_once 'config.php';
+
+if ( is_admin() ) {
+    require_once 'admin-settings.php';
+}
 
 require_once 'load_resources.php';
 
@@ -68,6 +72,7 @@ function clinica_mulher_ibt_get_slots() {
     require_once 'functions.php';
     require_once 'lang.php';
     clinica_mulher_wizard_define_lang();
+    
     
     $slots = clinica_mulher_SF_getAvailableSlots($_GET['team_id'] ?? 1102);
     echo json_encode($slots);exit;
