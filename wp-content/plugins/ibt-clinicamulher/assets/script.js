@@ -1,5 +1,4 @@
 
-
 jQuery( document ).ready( function( $ ) {
     //se estiver em página do admin, não carregar script
     if(window.location.pathname.split("wp-admin").length > 1) {
@@ -65,17 +64,20 @@ function renderCalendar(slotsByDate) {
         console.log(`Renderizando slots para a data: ${date} (${formattedDate})`, slots);
         console.log(`Renderizando slots ${date}`, slots);
 
+        // FIX: display:none inline para evitar que TODOS os dias com slots fiquem visíveis
+        // ao mesmo tempo enquanto init_full_calendar_wizard() não corre — provocava
+        // #calendar-slots-container com altura de 14k+ px.
         html += `
-            <div id="" class="slots_medicos_identifier slots_medicos_identifier_${date} ">
-                <div class="row slot-medico"> 
+            <div id="" class="slots_medicos_identifier slots_medicos_identifier_${date} " style="display:none;">
+                <div class="row slot-medico">
                     <div class="col-12">
                         <div class="row mt-1">
                         ${slots.map(slot => `
                             <div class="col-2 col-lg-1 mb-2">
                                <div class="d-grid gap-2">
-                                    <button type="button" 
-                                            class="btn btn-xs btn_with_slot btn_slot" 
-                                            id="${slot.id}" 
+                                    <button type="button"
+                                            class="btn btn-xs btn_with_slot btn_slot"
+                                            id="${slot.id}"
                                             data-team="${slot.teamId}"
                                             data-time="${slot.time}">
                                         ${slot.time}
@@ -85,14 +87,19 @@ function renderCalendar(slotsByDate) {
                         `).join('')}
                             </div>
                     </div>
-                    
+
                 </div>
             </div>
              `;
     });
 
-    container.innerHTML = html;
-    
+    // FIX CRÍTICO: remover whitespace entre tags antes de injectar.
+    // Sem isto, os newlines + espaços do template literal acima viram text nodes
+    // que, com `white-space: pre-wrap` herdado de wrappers do FormCraft, são
+    // renderizados como linhas vazias visíveis (somavam 14k+ px de altura ao
+    // #calendar-slots-container, mesmo com todos os filhos em display:none).
+    container.innerHTML = html.replace(/>\s+</g, '><');
+
     attachSlotEvents(); // Re-vincula eventos de clique aos novos botões gerados
     init_full_calendar_wizard(); //inicialização do calendário (deve ser chamado após renderizar os slots para garantir que os dados estejam disponíveis)
 }
@@ -496,8 +503,3 @@ const months = [
     "November", 
     "December" 
 ];
-
-
-
-
-

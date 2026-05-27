@@ -84,6 +84,9 @@
   text-align: right; }
 
 /*  Calendar wrapper */
+/* FIX: padding reduzido de 36px → 16px, float removido, display block.
+   O float:left juntamente com inline-block estava a causar layouts estranhos
+   quando o calendário é injectado dentro de um formulário. */
 #ibt_master_section .calendar-container {
   position: relative;
   margin: 0 auto;
@@ -94,9 +97,8 @@
   -moz-box-shadow:  0 2px 20px rgba(106, 76, 76, 0.06);
   border-radius: 20px;
   font: 13px 'Montserrat', sans-serif;
-  display: inline-block;
-  padding: 36px;
-  float: left; 
+  display: block;
+  padding: 16px;
 }
   @media (max-width: 991.98px) {
     #ibt_master_section .calendar-container {
